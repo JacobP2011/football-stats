@@ -9,6 +9,14 @@ MODELS = {
         "Linear regression": LinearRegression,
         "Random forest": lambda: RandomForestRegressor(n_estimators=50, random_state=42),
     },
+    "Goals for": {
+        "Linear regression": LinearRegression,
+        "Random forest": lambda: RandomForestRegressor(n_estimators=50, random_state=42),
+    },
+    "Goals against": {
+        "Linear regression": LinearRegression,
+        "Random forest": lambda: RandomForestRegressor(n_estimators=50, random_state=42),
+    },
     "Win": {
         "Logistic regression": lambda: LogisticRegression(max_iter=1000),
         "Random forest": lambda: RandomForestClassifier(n_estimators=50, random_state=42),
@@ -27,15 +35,33 @@ def compare_models(data, features, target, model_names):
     actual = test[target]
     predictions = test[["Date", "Opponent", target]].rename(columns={target: "Actual"}).copy()
     scores = {}
+    feature_contributions = {}
     for name in model_names:
         model = MODELS[target][name]()
         model.fit(train[features], train[target])
         predicted = model.predict(test[features])
         predictions[name] = predicted.round(2)
+        if hasattr(model, "feature_importances_"):
+            weights = model.feature_importances_
+        elif hasattr(model, "coef_"):
+            weights = model.coef_
+            if target == "Win":
+                weights = abs(weights)
+            if weights.ndim > 1:
+                weights = weights.mean(axis=0)
+        else:
+            weights = None
+        if weights is not None:
+            feature_contributions[name] = pd.Series(weights, index=features)
         if target == "Win":
             scores[name] = {"Accuracy": accuracy_score(actual, predicted),
                             "F1 (win)": f1_score(actual, predicted, zero_division=0)}
         else:
             scores[name] = {"MAE (goals)": mean_absolute_error(actual, predicted),
                             "MSE (goals²)": mean_squared_error(actual, predicted)}
-    return pd.DataFrame(scores).rename_axis("Metric"), predictions.sort_values("Date")
+    contributions = pd.DataFrame(feature_contributions).rename_axis("Feature")
+    return (
+        pd.DataFrame(scores).rename_axis("Metric"),
+        predictions.sort_values("Date"),
+        contributions,
+    )
