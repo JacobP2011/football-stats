@@ -4,6 +4,8 @@ import pandas as pd
 
 TARGETS = {
     "Goal difference": "Goals scored minus goals conceded.",
+    "Goals for": "Number of goals Real Madrid scored.",
+    "Goals against": "Number of goals Real Madrid conceded.",
     "Win": "1 for a win; 0 for a draw or loss.",
 }
 DEFAULT_FEATURES = ["Shots on target", "Opponent shots on target", "Yellow cards", "Red cards", "Fouls"]
@@ -18,7 +20,8 @@ def load_matches(path=MATCH_FILE):
 
 
 def feature_names(matches):
-    return matches.columns.drop(["Date", "Opponent", "Goals for", "Goals against", *TARGETS]).tolist()
+    excluded = {"Date", "Opponent", "Goals for", "Goals against", *TARGETS}
+    return [column for column in matches.columns if column not in excluded]
 
 
 def feature_correlations(matches, features, target):
