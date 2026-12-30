@@ -1,0 +1,20 @@
+[project]
+name = "football-stats"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "altair==6.3.0",
+    "pandas==3.0.5",
+    "scikit-learn==1.9.1",
+    "streamlit==1.67.0",
+]
+
+[dependency-groups]
+notebooks = [
+    "ipykernel>=6.29",
+    "jupyter>=1.0",
+    "matplotlib",
+    "requests>=2.31",
+    "seaborn",
+    "soccerdata>=1.9.1",
+]
